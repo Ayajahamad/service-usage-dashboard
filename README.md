@@ -62,6 +62,30 @@ python run.py --api-port 8001
 - FastAPI docs (default): <http://127.0.0.1:8000/docs>
 - FastAPI docs when started with `--api-port 8001`: <http://127.0.0.1:8001/docs>
 
+## Production deployment
+
+Deploy the API and frontend as separate services. Set the environment values in the Render and Vercel dashboards; do not commit deployment URLs or environment files.
+
+### Render: FastAPI backend
+
+Create a Render Web Service with `backend` as its root directory:
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Environment variable:** `FRONTEND_URL=https://<your-vercel-domain>`
+
+Render supplies `PORT` at runtime. The start command binds Uvicorn to all interfaces and uses that assigned port. `FRONTEND_URL` must be the frontend's origin only, with no path; local Vite origins remain allowed for development.
+
+### Vercel: React + Vite frontend
+
+Create a Vercel project with `frontend` as its root directory and the Vite framework preset:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Environment variable:** `VITE_API_BASE=https://<your-render-service>.onrender.com`
+
+Set `VITE_API_BASE` for the deployment environment before building. Use the Render service base URL without an `/api` suffix; the frontend appends the API paths. Use the exact deployed frontend origin for Render's `FRONTEND_URL`. If the Vercel domain changes, update the Render setting to match.
+
 ## API endpoints
 
 ### `GET /api/services`
